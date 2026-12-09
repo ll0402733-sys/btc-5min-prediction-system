@@ -1,0 +1,7 @@
+# Versions used to validate this Windows / Python 3.12 release.
+requests==2.34.2
+websockets==15.0.1
+predict-sdk==0.0.22
+web3==7.16.0
+eth-account==0.14.0
+tzdata==2026.4

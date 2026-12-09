@@ -1,0 +1,17 @@
+name: research-checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -B -m pytest -q
+      - run: python tools/audit_release.py
+      - run: python tools/collect_public.py --demo
+      - run: python tools/export_dataset.py data/public/demo.jsonl --output exports/demo.jsonl
