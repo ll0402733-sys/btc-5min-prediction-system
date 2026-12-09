@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from contextlib import closing
+from runtime import configure_console
 
 def number(value, *, positive=False):
     if isinstance(value, bool):
@@ -154,6 +155,7 @@ def export(paths, destination):
     return counts
 
 def main():
+    configure_console()
     parser = argparse.ArgumentParser()
     parser.add_argument("inputs", nargs="+")
     parser.add_argument("--output", required=True)

@@ -1,5 +1,8 @@
 import ast
 import json
+import os
+import subprocess
+import sys
 import time
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
@@ -120,3 +123,16 @@ def test_release_audit_detects_secrets_without_returning_values():
     assert value not in repr(hits)
     assert not audit_release.allowed_path("live/predict_credentials.env")
     assert not audit_release.allowed_path("control/logs/trace.jsonl")
+
+def test_documented_demo_and_export_work_on_english_windows(tmp_path):
+    env = dict(os.environ, BTC_5MIN_ROOT=str(tmp_path), PYTHONIOENCODING="cp1252",
+               PYTHONDONTWRITEBYTECODE="1")
+    demo = subprocess.run([sys.executable, "-B", str(REPO/"tools/collect_public.py"), "--demo"],
+                          env=env, capture_output=True, text=True, encoding="utf-8", timeout=20)
+    assert demo.returncode == 0, demo.stderr
+    assert "合成示例" in demo.stdout
+    result = subprocess.run([sys.executable, "-B", str(REPO/"tools/export_dataset.py"),
+                             str(tmp_path/"data/public/demo.jsonl"), "--output", str(tmp_path/"export.jsonl")],
+                            env=env, capture_output=True, text=True, encoding="utf-8", timeout=20)
+    assert result.returncode == 0, result.stderr
+    assert len((tmp_path/"export.jsonl").read_text(encoding="utf-8").splitlines()) == 10

@@ -10,7 +10,16 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "app"))
 from btc_paths import ROOT, DATA_DIR, LIVE_DIR, CONTROL_LOGS_DIR, CONTROL_DIR, ensure_output_directories
 
+def configure_console():
+    # Redirected output on English Windows defaults to cp1252, which cannot
+    # encode Chinese diagnostics even when all data files use UTF-8.
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            reconfigure(encoding="utf-8", errors="backslashreplace")
+
 def initialize():
+    configure_console()
     ensure_output_directories()
     (CONTROL_DIR / "proxy").mkdir(parents=True, exist_ok=True)
     (DATA_DIR / "public").mkdir(parents=True, exist_ok=True)
